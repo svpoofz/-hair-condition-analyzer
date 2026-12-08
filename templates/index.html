@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HairScan | Hair condition analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <header class="topbar"><div><h1>HairScan</h1><span class="badge">LOCAL DEMO</span></div><label class="role-label">Role <select id="role"><option>Salon Owner</option><option>Hairdresser</option></select></label></header>
+  <main>
+    <div id="health-banner" class="banner hidden" role="status"></div>
+    <div class="columns">
+      <section class="card input-card" aria-labelledby="input-title">
+        <h2 id="input-title">1. Input</h2>
+        <label for="client-label">Client name or initials <span class="hint">Use initials</span></label>
+        <input id="client-label" type="text" maxlength="40" placeholder="e.g. A.T. (optional)">
+        <div class="tabs" role="tablist"><button class="tab active" data-tab="upload" role="tab" aria-selected="true">Upload</button><button class="tab" data-tab="camera" role="tab" aria-selected="false">Camera</button></div>
+        <div id="upload-panel" class="tab-panel">
+          <label class="drop-zone" for="upload-file"><span class="upload-icon" aria-hidden="true">↑</span><strong>Choose a hair photo</strong><span>JPEG, PNG or WebP · up to 8 MB</span></label>
+          <input id="upload-file" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+          <img id="upload-preview" class="photo-preview hidden" alt="Selected hair photo preview">
+        </div>
+        <div id="camera-panel" class="tab-panel hidden">
+          <div id="camera-explainer" class="hint-block hidden">Live camera needs http://localhost or HTTPS. On a phone, use “Take photo with phone camera” or a phone-as-webcam app on the laptop.</div>
+          <div class="camera-controls"><button id="enable-camera" class="secondary">Enable camera</button><select id="camera-select" aria-label="Camera device" disabled><option value="">Camera device</option></select></div>
+          <video id="video" autoplay playsinline class="photo-preview hidden"></video>
+          <canvas id="canvas" class="hidden"></canvas>
+          <div class="camera-controls"><button id="capture" class="secondary" disabled>Capture</button><button id="retake" class="secondary hidden">Retake</button></div>
+          <img id="camera-preview" class="photo-preview hidden" alt="Captured hair photo preview">
+          <label class="phone-camera secondary" for="phone-file">Take photo with phone camera</label>
+          <input id="phone-file" type="file" accept="image/*" capture="environment" class="visually-hidden">
+          <p id="camera-message" class="hint" role="status"></p>
+        </div>
+        <p id="file-message" class="error" role="alert"></p>
+        <label class="consent"><input id="consent" type="checkbox"><span>The client agreed to a hair photo being analyzed (photos show hair only, no faces).</span></label>
+        <button id="analyze" class="primary" disabled>Analyze hair</button>
+      </section>
+      <section class="card result-card" aria-labelledby="result-title">
+        <h2 id="result-title">2. Result</h2>
+        <div id="empty-result" class="empty-state">Your analysis will appear here.</div>
+        <div id="result-content" class="hidden">
+          <div class="result-heading"><div><span class="eyebrow">AI suggested condition</span><div id="condition-badge" class="condition-badge"></div></div><div class="confidence"><strong id="confidence"></strong><span>AI confidence (the model's own estimate)</span></div></div>
+          <div id="low-confidence" class="banner amber hidden">Low confidence. Consider retaking the photo in better light, closer to the hair.</div>
+          <div class="detail"><h3>Notes</h3><p id="notes"></p></div><div class="detail"><h3>Recommendation</h3><p id="recommendation"></p></div>
+          <fieldset><legend>Your final decision</legend><div id="condition-options" class="options"></div></fieldset>
+          <div id="override-wrap" class="hidden"><p id="final-recommendation" class="recommendation-box"></p><label for="override-reason">Reason for override</label><textarea id="override-reason" rows="2" minlength="3" placeholder="Briefly explain your decision"></textarea></div>
+          <button id="save" class="primary">Save to log</button>
+        </div>
+        <p class="disclaimer">Screening aid only. The hairdresser makes the final decision.</p>
+      </section>
+    </div>
+    <div id="owner-tabs" class="tabs owner-tabs" role="tablist"><button id="recent-tab" class="tab active" role="tab" aria-selected="true">Recent scans</button><button id="log-tab" class="tab" role="tab" aria-selected="false">Scan Log</button></div>
+    <section id="recent-section" class="card recent-card"><div class="section-heading"><h2>Recent scans</h2><button id="refresh-recent" class="text-button">Refresh</button></div><div class="table-scroll"><table><thead><tr><th>Time</th><th>Client</th><th>AI result</th><th>Final</th><th>Overridden</th><th>Reason</th></tr></thead><tbody id="recent-body"></tbody></table></div><p id="recent-empty" class="hint">No scans saved yet.</p></section>
+    <section id="owner-log" class="card owner-card hidden"><div class="section-heading"><h2>Scan Log</h2><button id="clear-log" class="danger">Clear log</button></div><div id="summary" class="summary"></div><div class="table-scroll"><table><thead><tr><th>Time</th><th>Client</th><th>AI result</th><th>Final</th><th>Overridden</th><th>Reason</th></tr></thead><tbody id="all-body"></tbody></table></div></section>
+  </main>
+  <footer>Reference examples loaded: <span id="example-count">0</span></footer>
+</body>
+</html>

@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+.env
+data/
+eval_set/
+fewshot/
+eval_results*.csv
+eval_report*.txt
+test.jpg

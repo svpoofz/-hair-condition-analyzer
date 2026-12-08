@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Camera test</title></head>
+<body style="font-family:sans-serif;max-width:640px;margin:20px auto">
+<h2>Camera test</h2>
+<button id="enable">Enable camera</button>
+<select id="cams"></select>
+<p id="msg"></p>
+<video id="v" autoplay playsinline muted style="width:100%;background:#000"></video>
+<script>
+const $ = id => document.getElementById(id);
+let stream;
+
+async function start(deviceId) {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({
+    video: deviceId ? { deviceId: { exact: deviceId } } : true
+  });
+  $("v").srcObject = stream;
+  const track = stream.getVideoTracks()[0];
+  const s = track.getSettings();
+  $("msg").textContent = "Showing: " + track.label + " (" + s.width + "x" + s.height + ")";
+}
+
+$("enable").onclick = async () => {
+  try {
+    await start();
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    $("cams").innerHTML = "";
+    devs.forEach((d, i) => {
+      const o = document.createElement("option");
+      o.value = d.deviceId;
+      o.textContent = d.label || "Camera " + (i + 1);
+      $("cams").appendChild(o);
+    });
+  } catch (e) {
+    $("msg").textContent = "Error: " + e.name + " - " + e.message;
+  }
+};
+
+$("cams").onchange = () => start($("cams").value)
+  .catch(e => { $("msg").textContent = "Error: " + e.name + " - " + e.message; });
+</script>
+</body>
+</html>
